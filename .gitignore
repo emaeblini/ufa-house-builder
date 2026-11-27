@@ -8,12 +8,6 @@ __pycache__/
 # PyCharm
 .idea/
 
-# Node.js
-node_modules/
-dist/
-build/
-.next/
-
 # Environment
 .env
 .env.*
