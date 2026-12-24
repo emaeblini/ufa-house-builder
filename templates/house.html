@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ house.title }} — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section-spaced"><div class="container">
+  <div class="breadcrumbs"><a href="/">Главная</a> / <a href="/{{ house.section }}">{{ 'Дома в продаже' if house.section == 'houses' else 'Наши работы' }}</a> / {{ house.title }}</div>
+  <div class="detail-grid">
+    <div class="detail-photo" data-gallery>
+      <div class="detail-picture">
+        {% if house.photos %}
+          <img data-gallery-main src="{{ house.photos[0] }}" alt="{{ house.title }}" onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+          <span class="image-unavailable" hidden>Фото недоступно</span>
+        {% else %}<span class="image-unavailable">Фото недоступно</span>{% endif %}
+        {% if house.photos|length > 1 %}
+          <button type="button" class="gallery-arrow gallery-prev" data-gallery-prev aria-label="Предыдущее фото">‹</button>
+          <button type="button" class="gallery-arrow gallery-next" data-gallery-next aria-label="Следующее фото">›</button>
+        {% endif %}
+      </div>
+      {% if house.photos|length > 1 %}
+        <div class="gallery-thumbs">
+          {% for photo in house.photos %}
+            <button type="button" data-gallery-photo="{{ photo }}" aria-label="Фото {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="{{ photo }}" alt="" loading="lazy"></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="detail-content">
+      <h1>{{ house.title }}</h1><p class="detail-location">{{ house.location }}</p>
+      <div class="detail-specs">
+        <div><strong>{{ house.area }} м²</strong><span>Площадь дома</span></div>
+        <div><strong>{{ house.floors }}</strong><span>Этажей</span></div>
+        <div><strong>{{ house.rooms }}</strong><span>Комнат</span></div>
+        {% if house.land_area %}<div><strong>{{ house.land_area }} м²</strong><span>Участок</span></div>{% endif %}
+      </div>
+      <dl class="house-details">
+        <div><dt>Материал стен</dt><dd>{{ house.walls or 'Не указано' }}</dd></div>
+        <div><dt>Фундамент</dt><dd>{{ house.foundation or 'Не указано' }}</dd></div>
+        <div><dt>Коммуникации</dt><dd>{{ house.utilities or 'Не указано' }}</dd></div>
+        {% if house.section == 'houses' %}<div><dt>Адрес</dt><dd>{{ house.address or house.location }}</dd></div>{% endif %}
+      </dl>
+      {% if house.description %}<p class="detail-description">{{ house.description }}</p>{% endif %}
+      <button type="button" class="btn btn-dark btn-full" data-open-callback data-house-id="{{ house.id }}" {% if house.section == 'works' %}data-callback-title="Связаться с нами"{% endif %}>{{ 'Уточнить стоимость' if house.section == 'houses' else 'Связаться с нами' }}</button>
+      {% if house.section == 'houses' and yandex_maps_key and house.latitude is not none and house.longitude is not none %}
+      <div class="house-map-section">
+        <h2>Расположение</h2>
+        <div id="house-map" class="location-map" aria-label="Расположение дома на карте"
+          data-key="{{ yandex_maps_key }}" data-latitude="{{ house.latitude }}" data-longitude="{{ house.longitude }}"></div>
+        <p id="house-map-status" class="small-muted" role="status">Загрузка карты…</p>
+        <script defer src="{{ url_for('static', path='/js/maps.js') }}?v=6.0"></script>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div></section>
+{% endblock %}

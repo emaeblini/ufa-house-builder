@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Частные дома в Уфе и пригороде{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1>Частные дома<br>в Уфе и пригороде</h1>
+      <p>Продажа готовых домов и строительство по проектам.</p>
+      <div class="hero-actions"><a href="/houses" class="btn btn-dark">Смотреть дома</a><button type="button" class="btn btn-outline" data-open-callback>Заказать звонок</button></div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-image-wrap"><img src="/static/img/hero-house.jpg" alt="Частный дом"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-spaced" id="catalog-preview">
+  <div class="container">
+    <div class="section-heading"><div><h2>Дома в продаже</h2></div><a class="text-link" href="/houses">Все дома →</a></div>
+    <div class="houses-grid">{% for house in houses %}{% include '_house_card.html' %}{% else %}<p>Нет опубликованных домов.</p>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section-spaced pale-section">
+  <div class="container about-grid">
+    <div class="about-art">
+      <div class="about-art-image"><img src="/static/img/house-2.jpg" alt="Загородный дом" loading="lazy"></div>
+    </div>
+    <div class="about-copy">
+      <h2>О компании</h2>
+      <p>Мы занимаемся строительством и продажей частных домов в Уфе и пригороде. Свяжитесь с нами, чтобы узнать об объектах и условиях строительства.</p>
+      <a href="/about" class="text-link">Подробнее о компании →</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section"><div class="container cta-inner"><div><h2>Остались вопросы?</h2></div><button class="btn btn-light" type="button" data-open-callback>Заказать звонок</button></div></section>
+{% endblock %}

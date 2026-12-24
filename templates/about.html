@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}О компании — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>О компании</h1></div></section>
+<section class="section-spaced">
+  <div class="container text-layout">
+    <div>
+      <h2>Строительство частных домов</h2>
+      <p>Мы работаем в Уфе и ближайших населённых пунктах. Занимаемся продажей готовых домов и строительством по проектам.</p>
+      <a href="/houses" class="text-link">Смотреть дома</a>
+    </div>
+    <div class="info-panel">
+      <h3>Основные направления</h3>
+      <ul><li>Продажа готовых частных домов</li><li>Строительство домов по проектам</li></ul>
+    </div>
+  </div>
+</section>
+{% include 'contacts.html' %}
+{% endblock %}

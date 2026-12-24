@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="format-detection" content="telephone=no,email=no">
+  <meta name="description" content="Готовые частные дома и строительство в Уфе и пригороде. Каталог домов, фотографии и обратная связь.">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}?v=6.3">
+  <script defer src="{{ url_for('static', path='/js/main.js') }}?v=6.3"></script>
+</head>
+<body{% if callback_open %} class="modal-open"{% endif %}>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/" aria-label="На главную">
+        <svg class="brand-icon" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M5 19 21 6l16 13v17H5V19Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M15 36V23h12v13" stroke="currentColor" stroke-width="2.3"/></svg>
+        <span class="brand-name">Частные дома<small>Уфа и пригород</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="site-navigation" aria-label="Основное меню">
+        <a href="/" class="{% if active == 'home' %}active{% endif %}">Главная</a>
+        <a href="/houses" class="{% if active == 'catalog' %}active{% endif %}">Дома в продаже</a>
+        <a href="/works" class="{% if active == 'works' %}active{% endif %}">Наши работы</a>
+        <a href="/about" class="{% if active == 'about' %}active{% endif %}">О компании</a>
+        <button type="button" class="btn btn-outline nav-cta" data-open-callback>Заказать звонок</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">Частные дома <span>Уфа</span></div>
+        <p>Строительство и продажа домов в Уфе и пригороде.</p>
+      </div>
+      <div><h4>Разделы</h4>
+        <a href="/houses">Дома в продаже</a>
+        <a href="/works">Наши работы</a>
+        <a href="/about">О компании</a>
+      </div>
+      <div><h4>Контакты</h4>
+        {% if contact_phone %}<span class="contact-value">{{ contact_phone }}</span>{% endif %}
+        {% if contact_email %}<span class="contact-value">{{ contact_email }}</span>{% endif %}
+        <button class="footer-action" type="button" data-open-callback>Оставить заявку</button>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 · {{ site_name }}</span>
+      <div><a href="/privacy">Политика обработки ПДн</a><a href="/consent">Согласие на обработку ПДн</a><a href="/admin/login">Администратор</a></div>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="callback-modal" {% if not callback_open %}hidden{% endif %}>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" type="button" aria-label="Закрыть" data-close-callback>×</button>
+      <h2 id="modal-title">Заказать звонок</h2>
+      <p class="muted">Оставьте номер телефона для обратного звонка.</p>
+      {% set values = callback_values|default({}) %}
+      {% set errors = callback_errors|default({}) %}
+      <form method="post" action="/requests" class="form-stack" id="callback-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" id="callback-house-id" name="house_id" value="{{ values.house_id|default('') }}">
+        <div class="form-error" id="callback-form-error" role="alert" {% if not errors.form %}hidden{% endif %}>{{ errors.form|default('') }}</div>
+        <label>Имя
+          <input name="name" type="text" placeholder="Как к вам обращаться" maxlength="100" required autocomplete="name" value="{{ values.name|default('') }}" aria-describedby="name-error" aria-invalid="{{ 'true' if errors.name else 'false' }}">
+          <span class="field-error" id="name-error" aria-live="polite">{{ errors.name|default('') }}</span>
+        </label>
+        <label>Телефон
+          <input name="phone" type="tel" inputmode="tel" placeholder="+7 (912) 123-45-67" maxlength="30" required autocomplete="tel" value="{{ values.phone|default('') }}" aria-describedby="phone-error" aria-invalid="{{ 'true' if errors.phone else 'false' }}">
+          <span class="field-error" id="phone-error" aria-live="polite">{{ errors.phone|default('') }}</span>
+        </label>
+        <label>Комментарий <span class="muted">(необязательно)</span><textarea name="message" rows="3" maxlength="1000">{{ values.message|default('') }}</textarea></label>
+        <label class="checkbox-line"><input type="checkbox" name="agreement" value="yes" required {% if values.agreement == 'yes' %}checked{% endif %}><span>Даю <a href="/consent" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и ознакомлен(а) с <a href="/privacy" target="_blank" rel="noopener">политикой</a>.</span></label>
+        <span class="field-error" id="agreement-error" aria-live="polite">{{ errors.agreement|default('') }}</span>
+        <button type="submit" class="btn btn-dark btn-full">Отправить заявку</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

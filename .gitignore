@@ -1,18 +1,19 @@
-# Python
 .venv/
 venv/
 __pycache__/
 *.pyc
-.pytest_cache/
-
-# PyCharm
 .idea/
-
-# Environment
+.vscode/
+.pytest_cache/
 .env
-.env.*
-!.env.example
-
-# System
+*.db
+!site.db
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
 .DS_Store
 Thumbs.db
+.coverage
+htmlcov/
+.ipynb_checkpoints/

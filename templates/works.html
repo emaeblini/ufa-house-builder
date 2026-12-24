@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Наши работы — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Наши работы</h1></div></section>
+<section class="section-spaced"><div class="container">
+  {% if houses %}<div class="houses-grid">{% for house in houses %}{% include '_house_card.html' %}{% endfor %}</div>
+  {% else %}<div class="empty-state"><p>Нет опубликованных работ.</p><a href="/houses" class="btn btn-dark">Смотреть дома</a></div>{% endif %}
+</div></section>
+{% endblock %}

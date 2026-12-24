@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Изменить дом' if house else 'Добавить дом' }} — {{ section_name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><a class="text-link" href="/admin#{{ section }}">{{ section_name }} →</a><h1>{{ 'Изменить дом' if house else 'Добавить дом' }}</h1></div></section>
+<section class="section-spaced"><div class="container">
+<form class="admin-form" action="{{ '/admin/' ~ section ~ '/' ~ house.id ~ '/edit' if house else '/admin/' ~ section ~ '/new' }}" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="form-grid">
+    <label>Название<input name="title" required maxlength="150" value="{{ values.title|default('') }}"></label>
+    <label>Расположение<input name="location" required maxlength="150" value="{{ values.location|default('') }}"></label>
+    <label>Площадь дома, м²<input type="number" min="1" max="2000" name="area" required value="{{ values.area|default('') }}"></label>
+    <label>Площадь участка, м²<input type="number" min="1" max="100000" name="land_area" value="{{ values.land_area or '' }}"></label>
+    <label>Этажность<select name="floors">{% for floor in [1,2,3] %}<option value="{{ floor }}" {% if values.floors|default(1)|int == floor %}selected{% endif %}>{{ floor }}</option>{% endfor %}</select></label>
+    <label>Количество комнат<input type="number" min="1" max="20" name="rooms" required value="{{ values.rooms|default(3) }}"></label>
+    <label>Материал стен<input name="walls" maxlength="150" value="{{ values.walls|default('') }}"></label>
+    <label>Тип фундамента<input name="foundation" maxlength="150" value="{{ values.foundation|default('') }}"></label>
+    <label>Коммуникации<input name="utilities" maxlength="300" value="{{ values.utilities|default('') }}"></label>
+    {% if section == 'houses' %}<label>Адрес<input id="house-address" name="address" maxlength="200" autocomplete="off" value="{{ values.address|default('') }}"></label>{% endif %}
+  </div>
+  {% if section == 'houses' %}
+  <div class="admin-map-section">
+    <h3>Расположение на карте</h3>
+    <div class="form-grid">
+      <label>Широта<input id="house-latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ values.latitude if values.latitude is defined and values.latitude is not none else '' }}"></label>
+      <label>Долгота<input id="house-longitude" name="longitude" type="number" step="any" min="-180" max="180" value="{{ values.longitude if values.longitude is defined and values.longitude is not none else '' }}"></label>
+    </div>
+    {% if yandex_maps_key %}
+      <div id="admin-map" class="location-map" aria-label="Выбор расположения дома"
+        data-key="{{ yandex_maps_key }}" data-suggest-key="{{ yandex_suggest_key }}"></div>
+    {% endif %}
+    <div class="map-actions">
+      {% if yandex_maps_key and yandex_geocoder_enabled %}
+        <button id="find-address" type="button" class="btn btn-outline" disabled>Найти адрес на карте</button>
+      {% endif %}
+      <button id="clear-coordinates" type="button" class="btn btn-outline">Убрать метку</button>
+    </div>
+    <p id="admin-map-status" class="small-muted" role="status">{% if yandex_maps_key %}Загрузка карты…{% else %}Координаты можно указать вручную. Оба поля необязательны.{% endif %}</p>
+    <script defer src="{{ url_for('static', path='/js/maps.js') }}?v=6.0"></script>
+  </div>
+  {% endif %}
+  <label>Описание<textarea name="description" maxlength="5000" rows="5" placeholder="Описание дома">{{ values.description|default('') }}</textarea></label>
+  <div class="admin-photos">
+    <h3>Фотографии</h3>
+    {% if house and house.photos %}
+      <div class="admin-photo-grid">
+        {% for photo in house.photos %}
+          <label><img src="{{ photo }}" alt="Фото {{ loop.index }}"><span><input type="checkbox" name="remove_photo" value="{{ photo }}"> Удалить фото</span></label>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <label>Загрузить фотографии<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <p class="small-muted">До 12 фото на дом, каждое не более 8 МБ. Первое фото будет обложкой.</p>
+  </div>
+  <div class="admin-checks">
+    <label class="checkbox-line"><input type="checkbox" name="published" value="yes" {% if values.published|default(true) %}checked{% endif %}><span>Показывать на сайте</span></label>
+  </div>
+  <div class="form-buttons"><button type="submit" class="btn btn-dark">Сохранить</button><a href="/admin#{{ section }}" class="btn btn-outline">Отмена</a></div>
+</form>
+</div></section>
+{% endblock %}

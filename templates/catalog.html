@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Дома в продаже — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Дома в продаже</h1></div></section>
+<section class="section-spaced"><div class="container">
+  <form method="get" action="/houses" class="filters">
+    <label>Этажность<select name="floors"><option value="">Любая</option><option value="1" {% if floors == 1 %}selected{% endif %}>1 этаж</option><option value="2" {% if floors == 2 %}selected{% endif %}>2 этажа</option><option value="3" {% if floors == 3 %}selected{% endif %}>3 этажа</option></select></label>
+    <label>Площадь от, м²<input type="number" min="1" name="min_area" placeholder="Например, 80" value="{{ min_area or '' }}"></label>
+    <label>Площадь до, м²<input type="number" min="1" name="max_area" placeholder="Например, 180" value="{{ max_area or '' }}"></label>
+    <button class="btn btn-dark" type="submit">Показать</button><a class="filter-reset" href="/houses">Сбросить</a>
+  </form>
+  <div class="results-line">Найдено домов: <strong>{{ houses|length }}</strong></div>
+  {% if houses %}<div class="houses-grid">{% for house in houses %}{% include '_house_card.html' %}{% endfor %}</div>{% else %}<div class="empty-state"><h2>По вашему запросу ничего не найдено</h2><p>Попробуйте изменить параметры поиска.</p><a href="/houses" class="btn btn-dark">Смотреть все дома</a></div>{% endif %}
+</div></section>
+{% endblock %}

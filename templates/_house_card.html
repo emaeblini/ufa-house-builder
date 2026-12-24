@@ -1,0 +1,19 @@
+<article class="house-card">
+  <a class="house-card-image" href="/{{ house.section }}/{{ house.id }}">
+    {% if house.image %}<img src="{{ house.image }}" alt="{{ house.title }}" loading="lazy" onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+    <span class="image-unavailable" hidden>Фото недоступно</span>
+    {% else %}<span class="image-unavailable">Фото недоступно</span>{% endif %}
+  </a>
+  <div class="house-card-content">
+    <div class="card-location">{{ house.location }}</div>
+    <h3><a href="/{{ house.section }}/{{ house.id }}">{{ house.title }}</a></h3>
+    <div class="card-specs"><span>{{ house.area }} м²</span><span>{{ house.floors }} эт.</span><span>{{ house.rooms }} комн.</span>{% if house.land_area %}<span>{{ house.land_area }} м² участок</span>{% endif %}</div>
+    <dl class="card-details">
+      {% if house.walls %}<div><dt>Стены</dt><dd>{{ house.walls }}</dd></div>{% endif %}
+      {% if house.foundation %}<div><dt>Фундамент</dt><dd>{{ house.foundation }}</dd></div>{% endif %}
+      {% if house.utilities %}<div><dt>Коммуникации</dt><dd>{{ house.utilities }}</dd></div>{% endif %}
+      {% if house.section == 'houses' and house.address %}<div><dt>Адрес</dt><dd>{{ house.address }}</dd></div>{% endif %}
+    </dl>
+    <div class="card-bottom">{% if house.section == 'houses' %}<span>Стоимость по запросу</span>{% endif %}<a href="/{{ house.section }}/{{ house.id }}">Подробнее →</a></div>
+  </div>
+</article>

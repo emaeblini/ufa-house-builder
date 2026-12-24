@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Вход в админ-панель{% endblock %}
+{% block content %}
+<section class="section-spaced"><div class="container admin-login"><h1>Вход в админ-панель</h1>
+  {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+  <form class="form-stack" method="post" action="/admin/login"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Пароль<input type="password" name="password" required autocomplete="current-password"></label><button class="btn btn-dark btn-full" type="submit">Войти</button></form>
+</div></section>
+{% endblock %}

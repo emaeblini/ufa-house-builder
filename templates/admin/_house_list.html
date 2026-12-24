@@ -1,0 +1,15 @@
+<div class="section-heading compact" id="{{ section }}">
+  <h2>{{ section_name }}</h2><a class="btn btn-dark" href="/admin/{{ section }}/new">+ Добавить дом</a>
+</div>
+<div class="table-scroll">
+  <table class="admin-table"><thead><tr><th>Название</th><th>Площадь</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
+  {% for house in objects %}
+    <tr><td>{{ house.title }}</td><td>{{ house.area }} м²</td><td>{{ 'Опубликован' if house.published else 'Скрыт' }}</td>
+      <td><div class="table-actions"><a href="/admin/{{ section }}/{{ house.id }}/edit">Изменить</a>
+        <form class="delete-house" data-confirm="Удалить дом" method="post" action="/admin/{{ section }}/{{ house.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Удалить</button></form>
+      </div></td>
+    </tr>
+  {% endfor %}
+    <tr data-empty-row {% if objects %}hidden{% endif %}><td colspan="4">Пока нет домов</td></tr>
+  </tbody></table>
+</div>

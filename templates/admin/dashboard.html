@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container admin-heading"><div><h1>Админ-панель</h1></div><form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Выйти</button></form></div></section>
+<section class="section-spaced"><div class="container">
+  <div class="admin-summary"><div><strong id="house-count">{{ houses|length + works|length }}</strong><span>Домов в базе</span></div><div><strong id="request-count">{{ callbacks|length }}</strong><span>Всего заявок</span></div><div><strong id="open-request-count">{{ new_count }}</strong><span>Открытых заявок</span></div></div>
+  {% set section = 'works' %}{% set section_name = 'Портфолио' %}{% set objects = works %}
+  {% include 'admin/_house_list.html' %}
+  {% set section = 'houses' %}{% set section_name = 'Дома в продаже' %}{% set objects = houses %}
+  {% include 'admin/_house_list.html' %}
+  <div class="section-heading compact" id="requests"><div><h2>Заявки</h2></div></div>
+  <div class="table-scroll">
+    <table class="admin-table requests-table">
+      <thead><tr><th>Дата</th><th>Имя и телефон</th><th>Интерес</th><th>Статус</th><th>Комментарий менеджера</th></tr></thead>
+      <tbody>
+      {% for callback in callbacks %}
+        <tr>
+          <td>{{ callback.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td><strong>{{ callback.name }}</strong><br>{{ callback.phone|phone }}{% if callback.message %}<div class="small-muted">{{ callback.message }}</div>{% endif %}</td>
+          <td>{{ callback.house_title or 'Общий вопрос' }}</td>
+          <td><span class="tiny-tag" data-request-status>{{ 'Закрыта' if callback.processed else 'Открыта' }}</span></td>
+          <td>
+            <div class="comment-edit">
+              <div class="comment-display">
+                {% if callback.manager_comment %}
+                  <span class="comment-text">{{ callback.manager_comment }}</span>
+                {% else %}
+                  <span class="comment-text empty-comment">Добавить комментарий</span>
+                {% endif %}
+                <button type="button" class="comment-pencil" aria-label="Изменить комментарий" title="Изменить комментарий">✎</button>
+                <form class="delete-request" data-confirm="Удалить заявку" action="/admin/requests/{{ callback.id }}/update" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="delete">
+                  <button type="submit" class="comment-trash" aria-label="Удалить заявку" title="Удалить заявку">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V2.5h4v2M4 4.5l.6 9h6.8l.6-9M6.5 7v4M9.5 7v4"/></svg>
+                  </button>
+                </form>
+              </div>
+              <form class="request-form" action="/admin/requests/{{ callback.id }}/update" method="post" hidden>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="save">
+                <textarea name="manager_comment" rows="2" maxlength="1000" aria-label="Комментарий менеджера" placeholder="Например, перезвонить завтра">{{ callback.manager_comment }}</textarea>
+                <div class="table-actions">
+                  <button type="submit" value="save">Сохранить</button>
+                  <button type="button" data-cancel-comment>Отмена</button>
+                </div>
+                <p class="field-error" role="alert" hidden></p>
+              </form>
+            </div>
+            {% if not callback.processed %}
+              <form class="close-request" data-confirm="Закрыть заявку" action="/admin/requests/{{ callback.id }}/update" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="close">
+                <button class="table-action-button" type="submit">Закрыть заявку</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+        <tr data-empty-row {% if callbacks %}hidden{% endif %}><td colspan="5">Заявок пока нет</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+<dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Вы действительно хотите закрыть заявку?</h2>
+  <p class="form-error" id="confirm-error" role="alert" hidden></p>
+  <div class="form-buttons">
+    <button class="btn btn-dark" id="confirm-action" type="button">Закрыть заявку</button>
+    <button class="btn btn-outline" id="cancel-action" type="button" autofocus>Отмена</button>
+  </div>
+</dialog>
+{% endblock %}

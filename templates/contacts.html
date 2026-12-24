@@ -1,0 +1,19 @@
+<section class="section-spaced contacts-section" id="contacts">
+  <div class="container section-heading"><h2>Контакты</h2></div>
+  <div class="container text-layout">
+    <div>
+      <h2>Свяжитесь с нами</h2>
+      <p>Уточните стоимость дома или договоритесь о просмотре.</p>
+      <button class="btn btn-dark" data-open-callback type="button">Заказать звонок</button>
+    </div>
+    <div class="info-panel">
+      <div class="contact-item"><small>Регион</small><strong>Уфа и Уфимский район</strong></div>
+      {% if contact_phone %}
+      <div class="contact-item"><small>Телефон</small><strong class="contact-value">{{ contact_phone }}</strong></div>
+      {% endif %}
+      {% if contact_email %}
+      <div class="contact-item"><small>Почта</small><strong class="contact-value">{{ contact_email }}</strong></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
